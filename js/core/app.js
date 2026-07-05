@@ -890,7 +890,7 @@ async // ── CURRENTLY BUILDING TICKER ────────────�
 })();
 
 // ── MOBILE TAB ACTIVE STATE HELPER ────────────────────────────────
-function mobTab(btn) {
+window.mobTab = function mobTab(btn) {
   document.querySelectorAll('.mob-tab').forEach(function(t) { t.classList.remove('act'); });
   if (btn) btn.classList.add('act');
   // Close any open overlays when switching tabs (except the one being opened)
