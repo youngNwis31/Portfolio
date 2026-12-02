@@ -1,112 +1,50 @@
 # James Earl Medrano — Portfolio
 
-AI Automation VA portfolio. Static front-end + one serverless function (the Claude proxy).
-Refactored from a single 3.5 MB `index.html` into a maintainable, modular project — **with zero change to product behavior.**
+**Live:** https://jamesmedrano.netlify.app/
 
----
+AI Automation portfolio of James Earl Medrano (Summer Crush / MalatePunks, Malate, Manila). It is a pixel-art floating tower with five floors. Tap a floor to zoom in; a hologram guide at the top right opens the info card.
 
-## Folder structure
-
-```
-portfolio-clean/
-├── index.html                      # Structure only (259 KB, was 3.5 MB). No inline CSS/JS/media.
-│
-├── css/                            # Presentation layer
-│   ├── styles.css                  # Global design system: tokens (:root), layout, components
-│   └── components/                 # Component-scoped styles (loaded after global; id-namespaced)
-│       ├── playground.css          #   #page-playground — the Automation Playground engine UI
-│       ├── educational.css         #   .ap-edu — the "what is an automation" teaching layer
-│       └── case-study.css          #   #case-study-arangkada — the flagship case study
-│
-├── js/                             # Behavior layer
-│   ├── core/
-│   │   ├── config.js               # Single source of truth: AI endpoint + key accessor (the seam)
-│   │   └── app.js                  # Site shell: nav, theme, dashboard, AI tools, contact
-│   └── features/
-│       └── playground.engine.js    # Self-contained feature module (already an isolated IIFE)
-│
-├── assets/                         # Static media (was base64-inlined)
-│   ├── images/                     # 13 deduplicated images (avatar referenced 3×, stored once)
-│   └── media/                      # Arangkada walkthrough video + chime
-│
-├── netlify/
-│   └── functions/
-│       └── claude.js               # Serverless proxy — holds ANTHROPIC_API_KEY server-side
-│
-├── netlify.toml                    # /api/claude → function redirect + build config
-└── og-cover.png                    # Social share image
-```
-
----
-
-## Clean-architecture breakdown (right-sized for a static site)
-
-This is a static marketing site, not a business-logic application, so the goal is **separation of concerns + low coupling**, not enterprise layering (entities/use-cases/adapters would be over-engineering here). The boundaries that earn their keep:
-
-| Layer | Owns | Files | Depends on |
-|---|---|---|---|
-| **Structure** | DOM, content, semantics | `index.html` | nothing |
-| **Presentation** | look & feel, animation | `css/**` | design tokens in `styles.css` |
-| **Behavior — shell** | nav, theme, tools, contact | `js/core/app.js` | `config.js` |
-| **Behavior — features** | the Playground | `js/features/playground.engine.js` | `config.js` |
-| **Configuration / seam** | where AI calls go, how the key is read | `js/core/config.js` | nothing |
-| **Service (server)** | the only thing that holds the secret key | `netlify/functions/claude.js` | env var |
-
-**Dependency direction is inward and one-way:** features and the shell depend on `config.js`; nothing depends on them. The secret key lives only on the server side of the seam. Swapping the AI backend (proxy → different host, or mock for testing) is a one-line change in `config.js` — no feature code touches a URL.
-
-Load order (defined in `index.html`): `config.js` → `app.js` → `playground.engine.js`. Config is first so the endpoint/accessors exist before any feature reads them. (They're only read on user interaction, so this is provably behavior-identical to the original order.)
-
----
-
-## What changed, and why
-
-| Smell (before) | Fix (after) | Principle |
+| Floor | Room | What is inside |
 |---|---|---|
-| One 3.5 MB file mixing HTML, CSS, JS, and media | Split into structure / presentation / behavior / assets | Separation of concerns |
-| ~2.8 MB of base64 media in the HTML | Externalized to `assets/`; HTML is now 259 KB (**13.6× smaller**) | Scalability, cacheability |
-| Same headshot embedded 3× | Deduplicated — stored once, referenced 3× | DRY |
-| 1 global + 3 component stylesheets all inline | Global design system + id-scoped component CSS files | Modularity |
-| AI endpoint URL implied in call sites | Centralized in `config.js` as the single seam | Low coupling |
-| Two 1,300/800-line scripts inline | Isolated modules; feature engine already encapsulated | Modularity |
+| F1 | Guild Reception | Info, contacts, resume download, quest board, rough yearly-cost estimator |
+| F2 | Tavern of Projects | Tennis Court Booker, Arangkada AI (with walkthrough video), MalatePunks, GitHub board |
+| F3 | Guild Hall | Five automation demos that run step by step on sample data, plus four small games |
+| F4 | Potion Shop | Work experience |
+| F5 | Weapon Shop | Skills, certificates, education |
 
-**Cacheability win (scalability):** browsers now cache CSS/JS/images independently. A content edit re-downloads ~259 KB, not 3.5 MB. The 2.8 MB of media is fetched once and cached across visits — materially faster repeat loads on the phones recruiters use.
+There is no framework and no build step. The whole site is one self-contained `index.html` (script, styles and images are inlined, and the resume PDF is embedded as well).
 
----
+## Files
 
-## Behavior preservation — verified, not assumed
+| File | What it is |
+|---|---|
+| `index.html` | The whole portfolio |
+| `James-Earl-Medrano-Resume.pdf` | Direct link to the resume |
+| `og-spire.jpg` | Link preview image (1200x630) used by the Open Graph and Twitter tags |
+| `arangkada-walkthrough.mp4` | Arangkada AI screen recording shown on Floor 2 |
+| `arangkada-poster.jpg` | Cover image of that video |
+| `netlify.toml` | Netlify settings (publish folder only) |
 
-- Markup element IDs: **identical** to the original.
-- JavaScript: **byte-for-byte identical** (relocated, not rewritten).
-- All four stylesheets preserved; cascade order maintained via `<head>` link order.
-- Every `assets/` reference resolves; all modules pass `node --check`.
+Keep the file names exactly as written: `index.html` refers to them by name, and all of them must sit next to `index.html`.
 
-No product behavior was changed. This was a structural refactor only.
+## Deep links
 
----
+`#f1` to `#f5` open a floor, `#f2-arangkada` opens the Arangkada card, and items use names like `#f5-security`. The browser Back button closes the top layer first (card, demo, room) and only leaves the site from the plain tower view.
 
-## Run & deploy
+## Deploy
 
-**Local:** serve the folder (don't open via `file://` — the proxy needs HTTP):
-```bash
-npx serve portfolio-clean        # or: python3 -m http.server -d portfolio-clean
-```
-(Live AI tools only work once deployed, since they call the serverless function.)
+Netlify is connected to this repository.
 
-**Deploy (Netlify):**
-1. Drag this folder onto app.netlify.com/drop.
-2. Site settings → Environment variables → `ANTHROPIC_API_KEY = sk-ant-…` (and optionally `ALLOWED_HOST = yourdomain`).
-3. Redeploy.
+- Production branch: `main`. A commit on `main` goes live in about 20 seconds.
+- Publish folder: the repository root. There is no build command.
+- Every pull request gets its own Deploy Preview link, so changes can be tested before they are merged.
 
----
+Update flow: make a branch, open a pull request, check the Deploy Preview, merge.
 
-## Stage-2 roadmap (do incrementally, with browser testing — not a big-bang rewrite)
+If a change breaks something, open Netlify > Deploys and publish the previous deploy, or revert the merge commit on GitHub. The previous portfolio (modular css/js version with the AI proxy function) is kept on the branch `backup/old-portfolio-2026-12-02`.
 
-`js/core/app.js` is still a 1,300-line shell. The senior move is to decompose it *one seam at a time*, verifying in a browser after each step, rather than rewriting it blind. Suggested cut lines, lowest-risk first:
+## Notes
 
-1. `core/theme.js` — dark/light toggle (small, self-contained, near-zero risk).
-2. `core/navigation.js` — `navTo` / `switchTab` / mobile menu.
-3. `services/ai.service.js` — wrap `callClaude` so tools depend on a service, not `fetch`.
-4. `features/ai-tools.js` — Recruiter Brief, Interview Coach, Cold Email, Chat.
-5. `features/dashboard.js`, `features/contact.js`.
-
-Each extraction: move the functions, keep them on the global namespace (the inline `onclick` handlers depend on it) **or** migrate handlers to `addEventListener` in the same commit, then re-test. Longer term, the 117 inline `on*=` handlers and 840 inline `style=` attributes are the remaining coupling to retire — but only behind tests, because they're load-bearing.
+- Sound is off by default, and there is a reduced-motion mode. All content is real HTML text, and the floors can be used with the keyboard (arrow keys, 1 to 5).
+- If the site moves to another domain, change `og:url`, `og:image` and `twitter:image` in the head of `index.html`, then re-scrape the link in the LinkedIn Post Inspector and the Facebook Sharing Debugger.
+- Contact: [LinkedIn](https://www.linkedin.com/in/james-earl-medrano-49b303394/)
