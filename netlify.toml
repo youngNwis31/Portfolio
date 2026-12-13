@@ -1,2 +1,44 @@
 [build]
   publish = "."
+
+# Resume PDF. The same file is served under a few names, so every old and new link keeps working.
+# It always revalidates, so a newly uploaded resume shows up right away instead of a cached copy.
+[[headers]]
+  for = "/James-Earl-Medrano-Resume.pdf"
+  [headers.values]
+    Content-Disposition = "inline; filename=\"Medrano, James Earl - Resume (AI Automation Engineer).pdf\""
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/resume.pdf"
+  [headers.values]
+    Content-Disposition = "inline; filename=\"Medrano, James Earl - Resume (AI Automation Engineer).pdf\""
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/resume"
+  [headers.values]
+    Content-Disposition = "inline; filename=\"Medrano, James Earl - Resume (AI Automation Engineer).pdf\""
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# Short, easy-to-share links to the resume (the address bar keeps the short link).
+[[redirects]]
+  from = "/resume.pdf"
+  to = "/James-Earl-Medrano-Resume.pdf"
+  status = 200
+
+[[redirects]]
+  from = "/resume"
+  to = "/James-Earl-Medrano-Resume.pdf"
+  status = 200
+
+# A plain "Medrano, James Earl - Resume.pdf" link (a name the resume may have been shared under) also lands on the current file.
+[[redirects]]
+  from = "/Medrano,%20James%20Earl%20-%20Resume.pdf"
+  to = "/James-Earl-Medrano-Resume.pdf"
+  status = 200
+
+[[redirects]]
+  from = "/Medrano, James Earl - Resume.pdf"
+  to = "/James-Earl-Medrano-Resume.pdf"
+  status = 200
